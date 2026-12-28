@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Changelog - Cydia Depiction</title>
+    <meta name="viewport" content="initial-scale=1.0,width=device-width">
+    <meta charset="utf-8">
+    <style id="legacy-ios-bg"></style>
+    <script>
+    (function(){
+      var m = navigator.userAgent.match(/OS (\d+)_(\d+)/);
+      var v = m ? parseFloat(m[1] + '.' + m[2]) : null;
+      var modern = (v === null || v >= 7);
+      var inCydia = /Cydia/i.test(navigator.userAgent);
+
+      // Cydia pushes depiction links as a new page with Back when target is _blank.
+      // Must be written during parse — async Cytyle document.write after load is unreliable.
+      if (inCydia) {
+        document.write('<base target="_blank"/>');
+      } else {
+        document.write('<base target="_top"/>');
+      }
+
+      if (modern) {
+        document.documentElement.className = 'cytyle-flat';
+        document.write('<link rel="stylesheet" type="text/css" href="/cytyle/style.css">');
+        document.write('<script type="text/javascript" src="/cytyle/style.js"><\/script>');
+      } else {
+        document.write('<link rel="stylesheet" type="text/css" href="/cytyle/style.css">');
+        var el = document.getElementById('legacy-ios-bg');
+        if (el) {
+          if (inCydia) {
+            el.textContent = 'body.pinstripe{background:transparent !important;background-image:none !important;}';
+          } else {
+            el.textContent = 'body.pinstripe{background:#efeff4 !important;background-image:none !important;}';
+          }
+        }
+      }
+    })();
+    </script>
+    <style>
+        b, strong { font-weight: bold !important; }
+        fieldset { 
+            max-width: 100% !important; 
+            box-sizing: border-box !important; 
+            overflow: hidden !important;
+            margin-left: 14px !important;
+            margin-right: 14px !important;
+        }
+        label { display: block !important; width: fit-content !important; }
+        div { max-width: 100% !important; box-sizing: border-box !important; }
+        ol, ul { max-width: 100% !important; box-sizing: border-box !important; margin-left: 20px !important; }
+        p { word-wrap: break-word !important; overflow-wrap: break-word !important; max-width: 100% !important; }
+    </style>
+    <script>
+    // --- helpers (ES5) ---
+    function qs(name){var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]+)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null;}
+    function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function el(tag, html){var e=document.createElement(tag); if(html!=null)e.innerHTML=html; return e;}
+    function xhr(url, cb){
+      try{
+        var r=new XMLHttpRequest();
+        r.onreadystatechange=function(){
+          if(r.readyState===4){
+            if(r.status>=200&&r.status<300){ cb(null,r.responseText); }
+            else { cb(new Error('HTTP '+r.status+' bei '+url)); }
+          }
+        };
+        r.open('GET',url,true);
+        r.send(null);
+      }catch(e){ cb(e); }
+    }
+
+    function render(data){
+      var b=document.body; 
+      b.innerHTML='';
+      
+      // Cydia Panel Structure
+      var panel = el('panel', '');
+      
+      // Changelog Label
+      var changelogLabel = el('label', 'Changelog');
+      panel.appendChild(changelogLabel);
+      
+      var changelogFieldset = el('fieldset', '');
+      var changelogDiv = el('div', '');
+      
+      // Alle Versionen durchgehen
+      if (data.changelog && Array.isArray(data.changelog) && data.changelog.length > 0) {
+        for (var i=0;i<data.changelog.length;i++) {
+          var version = data.changelog[i];
+          if (version.version) {
+            var versionP = el('p', '');
+            versionP.style = 'font-weight: 600; margin: 16px 0 8px 0;';
+            versionP.appendChild(el('strong', 'Version ' + esc(version.version)));
+            changelogDiv.appendChild(versionP);
+          }
+          
+          if (version.notes && Array.isArray(version.notes) && version.notes.length > 0) {
+            var notesUl = el('ul', '');
+            for (var j=0;j<version.notes.length;j++) {
+              if (version.notes[j] && version.notes[j].trim() !== '') {
+                var noteLi = el('li', esc(version.notes[j]));
+                if (version.notes[j] === 'New' || version.notes[j] === 'Improvements' || version.notes[j] === 'Small changes' || version.notes[j] === 'Fixed' || version.notes[j] === 'Changed' || version.notes[j] === 'Known limitations') {
+                  noteLi.style.listStyleType = 'none';
+                  noteLi.style.fontWeight = '600';
+                  noteLi.style.marginTop = '8px';
+                }
+                notesUl.appendChild(noteLi);
+              }
+            }
+            changelogDiv.appendChild(notesUl);
+          }
+        }
+      }
+      
+      changelogFieldset.appendChild(changelogDiv);
+      panel.appendChild(changelogFieldset);
+      
+      b.appendChild(panel);
+    }
+
+    function showError(msg){
+      var b=document.body;
+      b.innerHTML='';
+      var panel = el('panel', '');
+      panel.appendChild(el('label', 'Error'));
+      var block = el('block', '');
+      block.appendChild(el('p', esc(msg)));
+      panel.appendChild(block);
+      b.appendChild(panel);
+      
+      // Debug info
+      if (qs('debug')==='1'){
+        panel.appendChild(el('label', 'Debug'));
+        var debugBlock = el('block', '');
+        debugBlock.appendChild(el('pre', esc([
+          'location.href: '+location.href,
+          'origin: '+(location.origin||(''+location.protocol+'//'+location.host)),
+          'userAgent: '+navigator.userAgent
+        ].join('\n'))));
+        panel.appendChild(debugBlock);
+      }
+    }
+
+    function bootstrap(){
+      var id=qs('id');
+      if (!id){ showError('Missing package parameter (?id=…)'); return; }
+      var url='data/'+encodeURIComponent(id)+'/'+encodeURIComponent(id)+'.json?_='+Date.now();
+      if (qs('debug')==='1'){
+        document.body.appendChild(el('p','JSON-URL: '+esc(url)));
+      }
+      xhr(url, function(err, txt){
+        if (err){ showError('Could not load data: '+err.message); return; }
+        var data;
+        try { data=JSON.parse(txt); }
+        catch(e){ showError('Invalid JSON: '+e.message); return; }
+        if (!data || !data.id){ showError('JSON missing "id" field'); return; }
+        render(data);
+      });
+    }
+    document.addEventListener('DOMContentLoaded', bootstrap);
+    </script>
+</head>
+<body class="pinstripe">
+<p>Loading …</p>
+</body>
+</html>
+

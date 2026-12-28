@@ -1,0 +1,27 @@
+{
+  "id": "googlesigninfix-1.0.1",
+  "credits": "THIS GSignInFix tweak is made by IPG, all credits go to him. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "GSignInFix",
+  "icon": "packageIcons/Tweaks.png",
+  "summary": "Fixes sign-in on apps owned by Google.",
+  "author": "InvoxiPlayGames",
+  "version": "1.0.1",
+  "compat": "iOS 6.0 – iOS 6.1.6",
+  "app_version": [],
+  "description": "An iOS tweak that fixes Google on iOS 6+",
+  "tutorial": {
+    "steps": [
+      "Add the repo pucegeorge.github.io/repo to Cydia",
+      "Install GSignInFix",
+      "Respring your device",
+      "Open any apps owned by Google - you should now be able to sign-in!"
+    ]
+  },
+  "changelog": [
+    { "version": "1.0.1", "notes": ["Initial release"] }
+  ],
+  "screenshots": [],
+  "depends": ["mobilesubstrate"],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}

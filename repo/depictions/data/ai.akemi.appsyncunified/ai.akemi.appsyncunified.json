@@ -1,0 +1,35 @@
+{
+  "id": "ai.akemi.appsyncunified",
+  "credits": "AppSync Unified is made by Karen/あけみ and Linus Yang, all credits go to them. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "AppSync Unified",
+  "icon": "packageIcons/Tweaks.png",
+  "summary": "Enables the ability to install unsigned/fakesigned iOS applications.",
+  "author": "Karen/あけみ, Linus Yang <karen@akemi.ai>",
+  "version": "116.2",
+  "compat": "iOS 6.0 - iOS 16.x",
+  "app_version": [],
+  "description": "Enables the ability to install unsigned/fakesigned iOS applications.",
+  "tutorial": {
+    "steps": [
+      "Add pucegeorge.github.io/repo to Cydia",
+      "Install AppSync Unified",
+      "Respring your device"
+    ]
+  },
+  "changelog": [
+    {
+      "version": "116.2",
+      "notes": [
+        "Added to repo."
+      ]
+    }
+  ],
+  "screenshots": [],
+  "depends": [
+    "firmware (>= 5.0)",
+    "mobilesubstrate (>= 0.9.5100)",
+    "firmware (<< 26.0)"
+  ],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}

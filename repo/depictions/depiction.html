@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cydia Depiction</title>
+    <meta name="viewport" content="initial-scale=1.0,width=device-width">
+    <meta charset="utf-8">
+    <style id="legacy-ios-bg"></style>
+    <script>
+    (function(){
+      var m = navigator.userAgent.match(/OS (\d+)_(\d+)/);
+      var v = m ? parseFloat(m[1] + '.' + m[2]) : null;
+      var modern = (v === null || v >= 7);
+      var inCydia = /Cydia/i.test(navigator.userAgent);
+
+      // Cydia pushes depiction links (Full Changelog / Full News) as a new page
+      // with Back when target is _blank. Must be written during parse — async
+      // Cytyle document.write after load is unreliable / can wipe the page.
+      if (inCydia) {
+        document.write('<base target="_blank"/>');
+      } else {
+        document.write('<base target="_top"/>');
+      }
+
+      if (modern) {
+        document.documentElement.className = 'cytyle-flat';
+        document.write('<link rel="stylesheet" type="text/css" href="/cytyle/style.css">');
+        document.write('<script type="text/javascript" src="/cytyle/style.js"><\/script>');
+      } else {
+        document.write('<link rel="stylesheet" type="text/css" href="/cytyle/style.css">');
+        var el = document.getElementById('legacy-ios-bg');
+        if (el) {
+          if (inCydia) {
+            el.textContent = 'body.pinstripe{background:transparent !important;background-image:none !important;}';
+          } else {
+            el.textContent = 'body.pinstripe{background:#efeff4 !important;background-image:none !important;}';
+          }
+        }
+      }
+    })();
+    </script>
+    <style>
+        b, strong { font-weight: bold !important; }
+        fieldset { 
+            max-width: 100% !important; 
+            box-sizing: border-box !important; 
+            overflow: hidden !important;
+            margin-left: 14px !important;
+            margin-right: 14px !important;
+        }
+        label { display: block !important; width: fit-content !important; }
+        div { max-width: 100% !important; box-sizing: border-box !important; }
+        ol, ul { max-width: 100% !important; box-sizing: border-box !important; margin-left: 20px !important; }
+        p { word-wrap: break-word !important; overflow-wrap: break-word !important; max-width: 100% !important; }
+        ol li { margin-bottom: 8px !important; }
+
+        @font-face {
+            font-family: "DSEG7ClassicMini-Bold";
+            src: url("resources/fonts/DSEG7ClassicMini-Bold.ttf") format("truetype");
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        .lcd-counter-wrap {
+            padding: 8px 0 12px;
+            margin-left: 14px;
+            margin-right: 14px;
+            box-sizing: border-box;
+        }
+
+        .lcd-counter {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 0;
+            padding-bottom: 22.972973%;
+            overflow: hidden;
+            color: #ffffff;
+            box-sizing: content-box !important;
+            max-width: none !important;
+        }
+
+        .lcd-counter-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            object-fit: fill;
+        }
+
+        .lcd-counter-digits {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+            box-sizing: content-box !important;
+            max-width: none !important;
+        }
+
+        .lcd-counter-ghost,
+        .lcd-counter-value {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            font-family: "DSEG7ClassicMini-Bold", monospace;
+            font-size: 28px;
+            line-height: 51px;
+            text-align: center;
+            white-space: nowrap;
+            background: transparent;
+            box-sizing: content-box !important;
+            max-width: none !important;
+        }
+
+        .lcd-counter-ghost {
+            color: rgba(255, 255, 255, 0.08);
+            z-index: 1;
+            visibility: hidden;
+        }
+
+        .lcd-counter.has-value .lcd-counter-ghost {
+            visibility: visible;
+        }
+
+        .lcd-counter-value {
+            z-index: 2;
+        }
+
+        .lcd-counter.has-error .lcd-counter-value {
+            font-size: 18px !important;
+            letter-spacing: 0.05em;
+        }
+    </style>
+    <script>
+    // --- helpers (ES5) ---
+    function qs(name){var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]+)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null;}
+    function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function formatBold(s){return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');}
+    function el(tag, html){var e=document.createElement(tag); if(html!=null)e.innerHTML=html; return e;}
+    
+    function getCurrentIOSVersion(){
+      var ua = navigator.userAgent;
+      // Check for iOS version in user agent
+      // Format: OS 5_1, OS 6_0, OS 7_0, etc.
+      var match = ua.match(/OS (\d+)_(\d+)/);
+      if (match) {
+        return parseFloat(match[1] + '.' + match[2]);
+      }
+      return null;
+    }
+
+    function checkIOSCompatibility(compatString, currentVersion){
+      if (!currentVersion || !compatString) return null;
+
+      // List format: "iOS 3, 5 & 6" or "iOS 3 / 5 / 6"
+      // Match by major version so iOS 3.1.3 counts as iOS 3.
+      var isList = /[,&\/]/.test(compatString) &&
+        compatString.indexOf('–') === -1 &&
+        compatString.indexOf('+') === -1;
+      if (isList) {
+        var majors = [];
+        var listRe = /(\d+)(?:\.\d+)*/g;
+        var listMatch;
+        while ((listMatch = listRe.exec(compatString)) !== null) {
+          majors.push(parseInt(listMatch[1], 10));
+        }
+        if (majors.length === 0) return null;
+        var currentMajor = Math.floor(currentVersion);
+        for (var i = 0; i < majors.length; i++) {
+          if (majors[i] === currentMajor) return true;
+        }
+        return false;
+      }
+      
+      // Parse compatibility string like "iOS 5.1 – iOS 6.1.6" or "iOS 5.1+"
+      var minVersion = null;
+      var maxVersion = null;
+      var maxVersionExclusive = false;
+      
+      if (compatString.indexOf('–') !== -1) {
+        // Range format: "iOS 5.1 – iOS 6.1.6"
+        var parts = compatString.split('–');
+        var min = parts[0].match(/iOS (\d+\.?\d+)/);
+        var max = parts[1].match(/iOS (\d+\.?\d+)/);
+        if (min) minVersion = parseFloat(min[1]);
+        if (max) {
+          maxVersion = parseFloat(max[1]);
+          if (!/\./.test(max[1])) {
+            maxVersion += 1;
+            maxVersionExclusive = true;
+          }
+        }
+      } else if (compatString.indexOf('+') !== -1) {
+        // Minimum format: "iOS 5.1+"
+        var minPlus = compatString.match(/iOS (\d+\.?\d+)/);
+        if (minPlus) minVersion = parseFloat(minPlus[1]);
+      } else {
+        // Specific version format: "iOS 6" — match major when no minor is given
+        var ver = compatString.match(/iOS (\d+)(\.(\d+))?/);
+        if (ver) {
+          if (ver[2]) {
+            minVersion = parseFloat(ver[1] + ver[2]);
+            maxVersion = minVersion;
+          } else {
+            return Math.floor(currentVersion) === parseInt(ver[1], 10);
+          }
+        }
+      }
+      
+      if (minVersion != null && currentVersion < minVersion) return false;
+      if (maxVersion != null && (maxVersionExclusive ? currentVersion >= maxVersion : currentVersion > maxVersion)) return false;
+      if (minVersion != null || maxVersion != null) return true;
+      
+      return null; // Unknown
+    }
+    
+    function xhr(url, cb){
+      try{
+        var r=new XMLHttpRequest();
+        r.onreadystatechange=function(){
+          if(r.readyState===4){
+            if(r.status>=200&&r.status<300){ cb(null,r.responseText); }
+            else { cb(new Error('HTTP '+r.status+' bei '+url)); }
+          }
+        };
+        r.open('GET',url,true);
+        r.send(null);
+      }catch(e){ cb(e); }
+    }
+
+    function formatDateTime(datetimeStr){
+      if (!datetimeStr) return '';
+      var d = new Date(datetimeStr);
+      if (!isNaN(d.getTime())) {
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var hours = d.getHours();
+        var mins = d.getMinutes();
+        var ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        if (hours === 0) hours = 12;
+        var minStr = mins < 10 ? '0' + mins : '' + mins;
+        return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ' • ' + hours + ':' + minStr + ' ' + ampm;
+      }
+      return datetimeStr;
+    }
+
+    function appendNewsEntry(container, entry){
+      if (entry.datetime) {
+        var dateP = el('p', '');
+        dateP.style = 'font-weight: 600; margin: 0 0 8px 0; color: #666;';
+        dateP.appendChild(el('strong', esc(formatDateTime(entry.datetime))));
+        container.appendChild(dateP);
+      }
+
+      if (entry.notes && Array.isArray(entry.notes) && entry.notes.length > 0) {
+        var notesUl = el('ul', '');
+        for (var i=0;i<entry.notes.length;i++) {
+          if (entry.notes[i] && entry.notes[i].trim() !== '') {
+            notesUl.appendChild(el('li', esc(entry.notes[i])));
+          }
+        }
+        container.appendChild(notesUl);
+      }
+    }
+
+    function collectNotices(data){
+      var notices = [];
+
+      if (data.notices && data.notices.length) {
+        for (var i = 0; i < data.notices.length; i++) {
+          var n = data.notices[i];
+          var text = (n && (n.text != null ? n.text : n.notice)) || '';
+          if (text.trim() !== '') {
+            notices.push({
+              text: text,
+              priority: String(n.priority || n.notice_priority || 'medium').toLowerCase()
+            });
+          }
+        }
+        return notices;
+      }
+
+      if (data.notice && data.notice.trim() !== '') {
+        notices.push({
+          text: data.notice,
+          priority: String(data.notice_priority || 'medium').toLowerCase()
+        });
+      }
+      if (data.notice2 && data.notice2.trim() !== '') {
+        notices.push({
+          text: data.notice2,
+          priority: String(data.notice2_priority || 'medium').toLowerCase()
+        });
+      }
+
+      return notices;
+    }
+
+    function appendNoticeBlock(panel, notice, title){
+      var noticeLabel = el('label', title || 'Notice');
+      panel.appendChild(noticeLabel);
+
+      var noticeFieldset = el('fieldset', '');
+
+      if (notice.priority === 'high') {
+        noticeFieldset.style.backgroundColor = '#ffdada';
+      } else if (notice.priority === 'low') {
+        noticeFieldset.style.backgroundColor = '#d4f5d4';
+      } else {
+        noticeFieldset.style.backgroundColor = '#fff9d4';
+      }
+
+      var noticeDiv = el('div', '');
+      var noticeLines = notice.text.split('\n');
+      for (var i = 0; i < noticeLines.length; i++) {
+        var line = noticeLines[i].trim();
+        if (line) {
+          var noticeP = el('p', formatBold(line));
+          if (line.indexOf('**') === -1) {
+            noticeP.style.fontWeight = '600';
+          }
+          if (i > 0) {
+            noticeP.style.marginTop = '12px';
+          }
+          noticeDiv.appendChild(noticeP);
+        }
+      }
+
+      noticeFieldset.appendChild(noticeDiv);
+      panel.appendChild(noticeFieldset);
+    }
+
+    var VETERIS_COUNTER_URL = 'veteris-counter.json';
+
+    function formatIpaCount(count){
+      var text = String(count);
+      var formatted = '';
+      while (text.length > 3) {
+        formatted = '.' + text.slice(-3) + formatted;
+        text = text.slice(0, -3);
+      }
+      return text + formatted;
+    }
+
+    function setLcdCounterValue(countEl, counterEl, count){
+      var value = Number(count);
+      if (!countEl || isNaN(value) || value < 0) return;
+      countEl.textContent = formatIpaCount(Math.floor(value));
+      if (counterEl) counterEl.className = 'lcd-counter has-value';
+    }
+
+    function setLcdCounterError(countEl, counterEl){
+      if (!countEl) return;
+      countEl.textContent = 'Error';
+      if (counterEl) counterEl.className = 'lcd-counter has-error';
+    }
+
+    function scaleLcdCounter(counterEl){
+      if (!counterEl) return;
+      var width = counterEl.offsetWidth;
+      if (!width) return;
+      var fontSize = Math.max(12, Math.round(width * 0.126126));
+      var lineHeight = Math.round(width * 0.22973);
+      var nodes = counterEl.getElementsByTagName('span');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].style.fontSize = fontSize + 'px';
+        nodes[i].style.lineHeight = lineHeight + 'px';
+      }
+    }
+
+    function scaleAllLcdCounters(){
+      var counters = document.getElementsByClassName('lcd-counter');
+      for (var i = 0; i < counters.length; i++) {
+        scaleLcdCounter(counters[i]);
+      }
+    }
+
+    function scheduleLcdCounterLayout(){
+      var delays = [0, 50, 100, 300, 500];
+      for (var i = 0; i < delays.length; i++) {
+        (function(delay){
+          setTimeout(scaleAllLcdCounters, delay);
+        })(delays[i]);
+      }
+    }
+
+    function loadVeterisCounter(countEl, counterEl){
+      xhr(VETERIS_COUNTER_URL + '?_=' + Date.now(), function(err, txt){
+        if (err) {
+          setLcdCounterError(countEl, counterEl);
+          return;
+        }
+        try {
+          var payload = JSON.parse(txt);
+          if (payload && payload.count != null) {
+            setLcdCounterValue(countEl, counterEl, Number(payload.count));
+          } else {
+            setLcdCounterError(countEl, counterEl);
+          }
+        } catch (e) {
+          setLcdCounterError(countEl, counterEl);
+        }
+      });
+    }
+
+    function appendVeterisCounter(panel, data){
+      var counterLabel = el('label', 'Available IPAs');
+      panel.appendChild(counterLabel);
+
+      var wrap = el('div', '');
+      wrap.className = 'lcd-counter-wrap';
+      wrap.innerHTML =
+        '<div class="lcd-counter">' +
+          '<img class="lcd-counter-bg" src="resources/LCDBackgroundBlue.png" alt="">' +
+          '<div class="lcd-counter-digits">' +
+            '<span class="lcd-counter-ghost">88.888</span>' +
+            '<span class="lcd-counter-value" id="app-count"></span>' +
+          '</div>' +
+        '</div>';
+
+      panel.appendChild(wrap);
+
+      var counterEl = wrap.getElementsByClassName('lcd-counter')[0];
+      var countEl = wrap.getElementsByClassName('lcd-counter-value')[0];
+      loadVeterisCounter(countEl, counterEl);
+    }
+
+    function render(data){
+      var b=document.body; 
+      b.innerHTML='';
+      
+      // Cydia Panel Structure
+      var panel = el('panel', '');
+      
+      // 0. Notices (Important Information - shown at the top)
+      var notices = collectNotices(data);
+      for (var n = 0; n < notices.length; n++) {
+        appendNoticeBlock(panel, notices[n]);
+      }
+      
+      // 1. Description
+      if (data.description && data.description.trim() !== ''){
+        var descLabel = el('label', 'Description');
+        panel.appendChild(descLabel);
+        
+        var descFieldset = el('fieldset', '');
+        var descDiv = el('div', '');
+        
+        // Split by newlines and create multiple paragraphs
+        var descLines = data.description.split('\n');
+        for (var i = 0; i < descLines.length; i++) {
+          var line = descLines[i].trim();
+          if (line) {
+            var descP = el('p', esc(line));
+            descP.style.fontWeight = '600';
+            if (i > 0) {
+              descP.style.marginTop = '12px';
+            }
+            descDiv.appendChild(descP);
+          }
+        }
+        
+        descFieldset.appendChild(descDiv);
+        panel.appendChild(descFieldset);
+      }
+
+      if (data.ai_notice && data.ai_notice.trim() !== '') {
+        appendNoticeBlock(panel, {
+          text: data.ai_notice,
+          priority: String(data.ai_notice_priority || 'medium').toLowerCase()
+        }, 'AI Notice');
+      }
+
+      if (data.id === 'com.victorlobe.veteris') {
+        appendVeterisCounter(panel, data);
+      }
+
+      // 2. Tutorial
+      if (data.tutorial && data.tutorial.steps && Array.isArray(data.tutorial.steps) && data.tutorial.steps.length > 0){
+        var tutorialLabel = el('label', 'Setup');
+        panel.appendChild(tutorialLabel);
+        
+        var tutorialFieldset = el('fieldset', '');
+        var tutorialDiv = el('div', '');
+        var list = el(data.tutorial.ordered === false ? 'ul' : 'ol', '');
+        if (data.tutorial.ordered === false) {
+          list.style.listStyle = 'none';
+          list.style.paddingLeft = '0';
+        }
+        for (var i=0;i<data.tutorial.steps.length;i++) {
+          if (data.tutorial.steps[i] && data.tutorial.steps[i].trim() !== '') {
+            list.appendChild(el('li', formatBold(data.tutorial.steps[i])));
+          }
+        }
+        tutorialDiv.appendChild(list);
+        tutorialFieldset.appendChild(tutorialDiv);
+        panel.appendChild(tutorialFieldset);
+      }
+
+      // 3. Screenshots
+      if (data.screenshots && Array.isArray(data.screenshots) && data.screenshots.length > 0){
+        var screenshotsLabel = el('label', 'Screenshots');
+        panel.appendChild(screenshotsLabel);
+        
+        var screenshotsFieldset = el('fieldset', '');
+        for (var s=0;s<data.screenshots.length;s++) {
+          if (data.screenshots[s] && data.screenshots[s].trim() !== '') {
+            var screenshotDiv = el('div', '');
+            screenshotDiv.innerHTML = '<img src="'+esc(data.screenshots[s])+'" alt="Screenshot" style="max-width: 100%; height: auto;">';
+            screenshotsFieldset.appendChild(screenshotDiv);
+          }
+        }
+        panel.appendChild(screenshotsFieldset);
+      }
+
+      // 4. Known Issues
+      if (data.known_issues && Array.isArray(data.known_issues) && data.known_issues.length > 0){
+        var issuesLabel = el('label', 'Known Issues');
+        panel.appendChild(issuesLabel);
+        
+        var issuesFieldset = el('fieldset', '');
+        var issuesDiv = el('div', '');
+        var issuesUl = el('ul', '');
+        
+        for (var i=0;i<data.known_issues.length;i++) {
+          if (data.known_issues[i] && data.known_issues[i].trim() !== '') {
+            issuesUl.appendChild(el('li', esc(data.known_issues[i])));
+          }
+        }
+        
+        issuesDiv.appendChild(issuesUl);
+        issuesFieldset.appendChild(issuesDiv);
+        panel.appendChild(issuesFieldset);
+      }
+
+      // 5. News
+      if (data.news && Array.isArray(data.news) && data.news.length > 0){
+        var newsLabel = el('label', 'News');
+        panel.appendChild(newsLabel);
+        
+        var newsFieldset = el('fieldset', '');
+        var newsDiv = el('div', '');
+        
+        appendNewsEntry(newsDiv, data.news[0]);
+        
+        newsFieldset.appendChild(newsDiv);
+        panel.appendChild(newsFieldset);
+        
+        var fullNewsLink = el('a', '');
+        fullNewsLink.href = 'news.html?id=' + encodeURIComponent(data.id);
+        fullNewsLink.innerHTML = '<img class="icon" src="resources/mail.ico"><div><div><label>Full News</label></div></div>';
+        newsFieldset.appendChild(fullNewsLink);
+      }
+
+      // 6. Changelog
+      if (data.changelog && Array.isArray(data.changelog) && data.changelog.length > 0){
+        var changelogLabel = el('label', "What's New");
+        panel.appendChild(changelogLabel);
+        
+        var changelogFieldset = el('fieldset', '');
+        var changelogDiv = el('div', '');
+        
+        // Zeige neueste Version (erste im Array)
+        var latest = data.changelog[0];
+        if (latest.version) {
+          var versionP = el('p', '');
+          versionP.style = 'font-weight: 600; margin: 0 0 8px 0;';
+          versionP.appendChild(el('strong', 'Version ' + esc(latest.version)));
+          changelogDiv.appendChild(versionP);
+        }
+        
+        if (latest.notes && Array.isArray(latest.notes) && latest.notes.length > 0) {
+          var notesUl = el('ul', '');
+          for (var i=0;i<latest.notes.length;i++) {
+            if (latest.notes[i] && latest.notes[i].trim() !== '') {
+              var noteLi = el('li', esc(latest.notes[i]));
+              if (latest.notes[i] === 'New' || latest.notes[i] === 'Improvements' || latest.notes[i] === 'Small changes' || latest.notes[i] === 'Fixed' || latest.notes[i] === 'Changed' || latest.notes[i] === 'Known limitations') {
+                noteLi.style.listStyleType = 'none';
+                noteLi.style.fontWeight = '600';
+                noteLi.style.marginTop = '8px';
+              }
+              notesUl.appendChild(noteLi);
+            }
+          }
+          changelogDiv.appendChild(notesUl);
+        }
+        
+        changelogFieldset.appendChild(changelogDiv);
+        panel.appendChild(changelogFieldset);
+        
+        // Full Changelog Button (always show)
+        var fullChangelogLink = el('a', '');
+        fullChangelogLink.href = 'changelog.html?id=' + encodeURIComponent(data.id);
+        fullChangelogLink.innerHTML = '<img class="icon" src="resources/changelog.ico"><div><div><label>Full Changelog</label></div></div>';
+        changelogFieldset.appendChild(fullChangelogLink);
+      }
+
+      // 7. Compatibility
+      if (data.compat && data.compat.trim() !== ''){
+        var compatLabel = el('label', 'Compatibility');
+        panel.appendChild(compatLabel);
+        
+        var compatFieldset = el('fieldset', '');
+        
+        // Check if this is an incompatibility string
+        var isIncompatible = data.compat.indexOf('not') !== -1 || data.compat.indexOf('incompatible') !== -1;
+        
+        // Prüfe Gerät-Kompatibilität
+        var currentVersion = getCurrentIOSVersion();
+        var isCompatible = null;
+        var compatIcon = 'resources/shieldGreen.ico'; // Kompatibel (default)
+        var compatStatus = 'Compatible';
+        
+        if (!isIncompatible && currentVersion) {
+          isCompatible = checkIOSCompatibility(data.compat, currentVersion);
+          if (isCompatible === false) {
+            compatIcon = 'resources/shieldRed.ico'; // Nicht kompatibel
+            compatStatus = 'Not Compatible';
+          } else if (isCompatible === true) {
+            compatIcon = 'resources/shieldGreen.ico'; // Kompatibel
+            compatStatus = 'Compatible';
+          } else {
+            compatIcon = 'resources/shieldYellow.ico'; // Unbekannt
+            compatStatus = 'Unknown';
+          }
+        } else if (!currentVersion) {
+          compatIcon = 'resources/shieldYellow.ico'; // Unbekannt
+          compatStatus = 'Unknown';
+        }
+        
+        if (isIncompatible) {
+          compatIcon = 'resources/shieldRed.ico'; // Nicht kompatibel
+          compatStatus = 'Incompatible';
+        }
+        
+        var compatDiv = el('div', '');
+        
+        // iOS Version with icon and status
+        var compatVersionP = el('p', '');
+        compatVersionP.style = 'margin: 0; line-height: 1.6;';
+        
+        var compatVersionLabel = el('strong', esc(data.compat));
+        compatVersionP.appendChild(compatVersionLabel);
+        compatVersionP.appendChild(document.createTextNode(' • '));
+        
+        var compatIconImg = document.createElement('img');
+        compatIconImg.src = compatIcon;
+        compatIconImg.style.cssText = 'width: 22px; height: 22px; vertical-align: -5px; margin-right: 8px; display: inline-block;';
+        compatVersionP.appendChild(compatIconImg);
+        
+        compatVersionP.appendChild(document.createTextNode(compatStatus));
+        compatDiv.appendChild(compatVersionP);
+        
+        compatFieldset.appendChild(compatDiv);
+        panel.appendChild(compatFieldset);
+        
+        // App Compatibility (separates Feld)
+        if (data.app_version && ((Array.isArray(data.app_version) && data.app_version.length > 0) || (typeof data.app_version === 'string' && data.app_version.trim() !== ''))) {
+          var appCompatLabel = el('label', '');
+          panel.appendChild(appCompatLabel);
+          
+          var appCompatFieldset = el('fieldset', '');
+          var appCompatDiv = el('div', '');
+          
+          // Handle array of app versions
+          if (Array.isArray(data.app_version)) {
+            for (var i=0;i<data.app_version.length;i++) {
+              var app = data.app_version[i];
+              if (app.version) {
+                var appVersionP = el('p', '');
+                appVersionP.style = 'margin: ' + (i > 0 ? '12px 0 0 0' : '0') + '; line-height: 1.5;';
+                
+                // Version name
+                var appLabel = el('strong', app.version);
+                appVersionP.appendChild(appLabel);
+                
+                // Determine icon and text based on status
+                var appCompatIcon = '';
+                var appCompatText = '';
+                var status = app.status || 'not_tested';
+                
+                if (status === 'working' || status === 'tested') {
+                  appCompatIcon = 'resources/shieldGreen.ico';
+                  appCompatText = 'Tested (Working)';
+                } else if (status === 'not_working') {
+                  appCompatIcon = 'resources/shieldRed.ico';
+                  appCompatText = 'Not Working';
+                } else if (status === 'likely_working') {
+                  appCompatIcon = 'resources/shieldYellow.ico';
+                  appCompatText = 'Probably Working';
+                } else {
+                  appCompatIcon = 'resources/shieldYellow.ico';
+                  appCompatText = 'Not Tested';
+                }
+                
+                // Add separator
+                appVersionP.appendChild(document.createTextNode(' • '));
+                
+                // Create icon image
+                var iconImg = document.createElement('img');
+                iconImg.src = appCompatIcon;
+                iconImg.style.cssText = 'width: 22px; height: 22px; vertical-align: -5px; margin-right: 8px; display: inline-block;';
+                appVersionP.appendChild(iconImg);
+                
+                // Add text
+                appVersionP.appendChild(document.createTextNode(appCompatText));
+                
+                appCompatDiv.appendChild(appVersionP);
+              }
+            }
+          } else {
+            // Legacy: plain string format
+            var appVersionP = el('p', '');
+            appVersionP.style = 'margin: 0;';
+            var appLabel = el('strong', 'App versions: ');
+            appVersionP.appendChild(appLabel);
+            appVersionP.appendChild(document.createTextNode(esc(data.app_version)));
+            appCompatDiv.appendChild(appVersionP);
+            
+            var appCompatStatus = data.app_compat || 'not_tested';
+            var appCompatIcon = '';
+            var appCompatText = '';
+            
+            if (appCompatStatus === 'working' || appCompatStatus === 'tested') {
+              appCompatIcon = 'resources/shieldGreen.ico';
+              appCompatText = 'Tested (Working)';
+            } else if (appCompatStatus === 'not_working') {
+              appCompatIcon = 'resources/shieldRed.ico';
+              appCompatText = 'Not Working';
+            } else {
+              appCompatIcon = 'resources/shieldYellow.ico';
+              appCompatText = 'Not Tested';
+            }
+            
+            var appCompatInfoP = el('p', '');
+            appCompatInfoP.style = 'margin: 0; line-height: 1.6;';
+            
+            var appCompatVersionLabel = el('strong', 'App versions: ');
+            appCompatInfoP.appendChild(appCompatVersionLabel);
+            
+            var appVersionText = document.createTextNode(esc(data.app_version));
+            appCompatInfoP.appendChild(appVersionText);
+            appCompatInfoP.appendChild(document.createTextNode(' • '));
+            
+            var appCompatIconImg = document.createElement('img');
+            appCompatIconImg.src = appCompatIcon;
+            appCompatIconImg.style.cssText = 'width: 22px; height: 22px; vertical-align: -5px; margin-right: 8px; display: inline-block;';
+            appCompatInfoP.appendChild(appCompatIconImg);
+            
+            appCompatInfoP.appendChild(document.createTextNode(appCompatText));
+            appCompatDiv.appendChild(appCompatInfoP);
+          }
+          
+          appCompatFieldset.appendChild(appCompatDiv);
+          panel.appendChild(appCompatFieldset);
+        }
+      }
+
+      // Credits (shown at the bottom)
+      if (data.credits && data.credits.trim() !== ''){
+        var creditsLabel = el('label', 'Credits');
+        panel.appendChild(creditsLabel);
+
+        var creditsFieldset = el('fieldset', '');
+        var creditsDiv = el('div', '');
+        var creditsP = el('p', esc(data.credits).replace(/\n/g, '<br>'));
+        creditsP.style.fontWeight = '600';
+        creditsDiv.appendChild(creditsP);
+        creditsFieldset.appendChild(creditsDiv);
+        panel.appendChild(creditsFieldset);
+      }
+      
+      b.appendChild(panel);
+
+      if (data.id === 'com.victorlobe.veteris') {
+        scheduleLcdCounterLayout();
+      }
+    }
+
+    function showError(msg){
+      var b=document.body;
+      b.innerHTML='';
+      var panel = el('panel', '');
+      panel.appendChild(el('label', 'Fehler'));
+      var block = el('block', '');
+      block.appendChild(el('p', esc(msg)));
+      panel.appendChild(block);
+      b.appendChild(panel);
+      
+      // Debug info
+      if (qs('debug')==='1'){
+        panel.appendChild(el('label', 'Debug'));
+        var debugBlock = el('block', '');
+        debugBlock.appendChild(el('pre', esc([
+          'location.href: '+location.href,
+          'origin: '+(location.origin||(''+location.protocol+'//'+location.host)),
+          'userAgent: '+navigator.userAgent
+        ].join('\n'))));
+        panel.appendChild(debugBlock);
+      }
+    }
+
+    function bootstrap(){
+      var id=qs('id');
+      if (!id){ showError('Fehlender Paket-Parameter (?id=…)'); return; }
+      var url='data/'+encodeURIComponent(id)+'/'+encodeURIComponent(id)+'.json?_='+Date.now();
+      if (qs('debug')==='1'){
+        document.body.appendChild(el('p','JSON-URL: '+esc(url)));
+      }
+      xhr(url, function(err, txt){
+        if (err){ showError('Konnte Daten nicht laden: '+err.message); return; }
+        var data;
+        try { data=JSON.parse(txt); }
+        catch(e){ showError('Ungültige JSON: '+e.message); return; }
+        if (!data || !data.id){ showError('JSON fehlt Feld "id"'); return; }
+        render(data);
+      });
+    }
+    document.addEventListener('DOMContentLoaded', bootstrap);
+    window.addEventListener('resize', scaleAllLcdCounters);
+    </script>
+</head>
+<body class="pinstripe">
+<p></p>
+</body>
+</html>

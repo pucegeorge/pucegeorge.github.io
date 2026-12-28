@@ -1,0 +1,110 @@
+{
+  "id": "ca.adrien.appdrop",
+  "credits": "AppDrop is made by AdrienRL1, all credits go to him. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "AppDrop",
+  "icon": "packageIcons/appdrop.png",
+  "summary": "Browse 43,000+ iOS apps (2008–2014) — every archived version included — and install them on your jailbroken device.",
+  "author": "Adrien Ruest-Lorquet",
+  "version": "3.2.0.3",
+  "compat": "iOS 5 – 10 · armv7",
+  "app_version": [],
+  "description": "AppDrop opens onto the IPA Archive catalog (43,000+ iOS apps, with every version archived), browsable by category. Search by title, save favorites, and tap install via IPA Installer Console.",
+  "tutorial": {
+    "steps": [
+      "Add the repo pucegeorge.github.io/repo to Cydia",
+      "Install AppDrop",
+      "Launch AppDrop"
+    ]
+  },
+  "changelog": [
+    {
+      "version": "3.2.0.3",
+      "notes": [
+        "Compatibility builds, fully reversible — when a contributed build re-targets an app to a lower iOS, it now merges cleanly and can be rolled back without losing anything: the original is kept under its own name and the original minimum-iOS is restored automatically if the variant is ever removed"
+      ]
+    },
+    {
+      "version": "3.2.0.2",
+      "notes": [
+        "Contribute apps yourself — upload your own IPAs at upload.appdrop.ca; verified apps are added to AppDrop and mirrored to the archive.org collection",
+		"Compatibility builds — if you lower an app's MinimumOSVersion to run it on an older iOS, the upload site no longer rejects it as a duplicate (the binary is verified identical before it's published)",
+		"\"Most Downloaded\" home shortcut + per-app download counts + sort by downloads, and a live active-users count on the home screen",
+		"\"Uncategorized\" category now lists apps that have no category",
+		"iOS 5.x launch crash fixed — AppDrop now launches correctly on iOS 5.x (iPad 1, etc.)",
+		"Smarter version/compatibility pick — always the newest installable, non-encrypted build — plus a category-loading glitch fixed"
+      ]
+    },
+    {
+      "version": "3.1.4",
+      "notes": [
+        "The #1 crash is fixed — AppDrop could be killed by the system whenever it was sent to the background (it was holding the catalogue database open while suspended). It now closes the database on background and reopens it instantly when you return — by far the most common crash on iPhone 4 / iPod touch 4 / 4S",
+		"\"No apps\" fixed — if the downloaded catalogue was ever incomplete, the app could be stuck showing an empty library; it now detects that and re-downloads automatically",
+		"False \"Install failed\" reduced — it now also checks the device's filesystem directly, so a real install is no longer shown as failed",
+		"Cancel during \"Installing…\" now stops before the app is installed, and a download stuck at 0% no longer hangs forever (it times out and retries on a fresh mirror)",
+		"Respring (Settings) now actually works",
+		"Removed — \"Works Today\", \"Modded apps\", \"Share an app\" and \"Suggest a category\""
+      ]
+    },
+    {
+      "version": "3.1.3",
+      "notes": [
+        "Polish — 9th language — the full interface <i>and</i> all 4,740 app descriptions are now in Polish, auto-detected from your device language. Polish translation contributed by Gerg_> on Reddit — thank you!",
+		"Big performance pass — faster, and lighter on CPU, GPU, RAM and slow storage, tuned per device from the iPad 1 up — with no change in behaviour",
+		"Smoother fast-scrolling — app names render <i>while</i> you scroll, icons load much faster during a fast fling, and the catalogue keeps loading continuously instead of hitting a wall; category / version browsing is near-instant",
+		"Respring and Clear catalog cache add in Settings",
+		"iPhone multi-select — the button to download several apps at once is now visible on iPhone"
+      ]
+    },
+    {
+      "version": "3.1.2",
+      "notes": [
+        "False \"Install failed\" fixed — on some jailbreaks the installer reports an error even when the app actually installed and is on your home screen. AppDrop now confirms the result on the device itself instead of trusting the installer's exit code",
+		"64-bit (arm64) warning — it warns you before installing an app that's 64-bit only and can't run on a 32-bit device, instead of a silent install that never shows an icon",
+		"Automatic installer retry — if an install fails, AppDrop retries once with the alternate on-device installer (some apps install with one tool but not the other)",
+		"Clearer install-error messages (plain language instead of technical output)"
+      ]
+    },
+    {
+      "version": "3.1.1",
+      "notes": [
+        "Background crash fixed (iOS 5–10) — the app could be killed by the system the moment you switched away from it. This was the most common crash; it's gone",
+		"\"Works Today\" & \"Modded\" tidied up — an app's different versions group into one row (tap Versions), duplicates removed, and both lists now look exactly like the catalogue",
+		"The grid adapts when you rotate — tile size stays steady in landscape (more columns) instead of fixed; the home tiles do the same",
+		"Smarter downloads — iOS-6 wheel pickers for simultaneous downloads &amp; parallel streams, and it no longer drops a working-but-slow mirror near the end of a download (new Auto-switch slow mirrors toggle)",
+		"Cleaner tile text at high apps-per-row, a real app count in search, and the iPad now defaults to 5 apps per row"
+      ]
+    },
+    {
+      "version": "3.1",
+      "notes": [
+        "Suggest a category — propose a better category/subgenre for any catalog app, through a moderated review",
+		"Automatic crash reports — if AppDrop crashed last time, send an anonymous report in one tap to help fix it (no personal data)",
+		"Safer \"Share an app\" — a description is now required, FairPlay-encrypted IPAs are blocked before upload, and the icon & details are auto-filled from the IPA",
+		"Big fixes — iOS 9 installs that silently failed at 100%, the iPad 1 \"Downloading catalog…\" hang, pause/resume restarting from 0, low-storage installs filling the disk to 0 bytes, search-bar theming, and dark-mode text that was unreadable on some menus",
+		"Browse a whole genre again with an \"All apps\" tile, and the AppSync dependency conflict is resolved"
+      ]
+    },
+    {
+      "version": "3.0",
+      "notes": [
+        "17 themes + full dark mode — recolour the whole app instantly (8 light, 9 dark), no restart",
+		"Your own layout — list or icon-grid on iPhone and iPad, set with a native iOS-6 wheel; drag & resize the home tiles widget-style",
+		"Favorites, folders & \"download later\" — star apps, sort them into named collections, queue downloads for later",
+		"Modded apps — a brand-new section for patched / unlocked builds, growing over time",
+		"Share an app — contribute an app you have the right to share, through a moderated upload",
+		"FairPlay-aware — detects DRM-encrypted builds before downloading and steers you to a clean version",
+		"Pause & resume downloads, screen-stays-awake while installing, and HTTP-proxy support",
+		"Dozens of fixes + fuller 8-language localization. The previous AI search was removed (its free, no-key LLM became unreliable)",
+		"Tested on iPad 1 (iOS 5.1.1), iPhone 5 (iOS 6.1.4), iPad 4 (iOS 6.1.3)"
+      ]
+    }
+  ],
+  "screenshots": [],
+  "depends": [
+    "firmware (>= 5.0)",
+    "ai.akemi.appsyncunified",
+    "ai.akemi.appinst"
+  ],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}

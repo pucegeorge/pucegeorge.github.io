@@ -1,0 +1,33 @@
+{
+  "id": "ai.akemi.appinst",
+  "credits": "appinst is made by Karen/あけみ and Linus Yang, all credits go to them. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "appinst (App Installer)",
+  "icon": "packageIcons/Utilities.png",
+  "summary": "A command-line IPA app installer.",
+  "author": "Karen/あけみ, Linus Yang <karen@akemi.ai>",
+  "version": "2.1.1",
+  "compat": "iOS 6.0 - iOS 6.1.6",
+  "app_version": [],
+  "description": "A command-line IPA app installer.",
+  "tutorial": {
+    "steps": [
+      "Add pucegeorge.github.io/repo to Cydia",
+      "Install appinst (App Installer)",
+      "Respring your device"
+    ]
+  },
+  "changelog": [
+    {
+      "version": "2.1.1",
+      "notes": [
+        "Added to repo."
+      ]
+    }
+  ],
+  "screenshots": [],
+  "depends": [
+    "ai.akemi.appsyncunified (>= 5.1)"
+  ],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}

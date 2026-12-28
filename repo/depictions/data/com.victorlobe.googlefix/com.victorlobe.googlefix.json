@@ -1,0 +1,46 @@
+{
+  "id": "com.victorlobe.googlefix",
+  "ai_notice": "AI was used to help develop GoogleFix 2.",
+  "credits": "THIS GoogleFix tweak is made by Victor, all credits go to him. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "GoogleFix",
+  "icon": "packageIcons/GoogleFix2Icon.png",
+  "summary": "Fixes Google on iOS 6 by bypassing browser detection.",
+  "author": "Victor",
+  "version": "2.0.1",
+  "compat": "iOS 6.0 – iOS 6.1.6",
+  "app_version": [],
+  "description": "An iOS tweak that fixes Google on iOS 6+",
+  "tutorial": {
+    "steps": [
+      "Add the repo pucegeorge.github.io/repo to Cydia",
+      "Install GoogleFix",
+      "Respring your device",
+      "Open Google - it should now work without browser warnings!"
+    ]
+  },
+  "changelog": [
+    {
+      "version": "2.0.1",
+      "notes": [
+        "Added a package Icon.",
+        "Fixed the depiction URL."
+      ]
+    },
+    {
+      "version": "2",
+      "notes": [
+        "GoogleFix works again! Google now runs a JavaScript check before showing results, and Safari on iOS 6 couldn't run it. GoogleFix now adds the missing JavaScript features so the check passes on old devices.",
+        "New settings page.",
+        "Classic Layout switch: shows Google's simple desktop layout instead of the current mobile one.",
+        "GoogleFix now only loads into Safari.",
+        "The custom User Agent is now only used for Google. All other websites see Safari's real UA again."
+      ]
+    },
+    { "version": "1.0.1", "notes": ["Fixed an issue where the Tweak didn't work on some iOS Versions"] },
+    { "version": "1.0.0", "notes": ["Initial release"] }
+  ],
+  "screenshots": [],
+  "depends": ["mobilesubstrate"],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}

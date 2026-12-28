@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <title>George's Cydia Repo</title>
+
+  <!-- Klassisches Cydia-Stylesheet -->
+  <style>
+	@import url(cytyle/style.css);
+
+	.link-content {
+	  text-align: center;
+	  line-height: 1.4;
+	  padding: 10px 0;
+	}
+	.repo-icon {
+	  width: 80px;
+	  height: 80px;
+	  border-radius: 16px;
+	  margin-bottom: 10px;
+	}
+	.cydia-icon {
+	  width: 22px;
+	  height: 22px;
+	  vertical-align: middle;
+	  margin-right: 8px;
+	  border-radius: 5px;
+	}
+	.package-icon {
+	  width: 29px;
+	  height: 29px;
+	  border-radius: 7px;
+	}
+	h1 {
+	  font-size: 20px;
+	  margin: 0;
+	  color: #000;
+	}
+  </style>
+
+  <!-- Favicon für Safari/Cydia -->
+  <link rel="icon" type="image/png" href="Resources/RepoIcon.png">
+  <link rel="apple-touch-icon" href="Resources/RepoIcon.png">
+
+  <meta name="viewport" content="initial-scale=1.0,width=device-width">
+  <script>
+	function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+	function defaultIcon(){ return 'Resources/RepoIcon.png'; }
+	function renderPackageList(packages){
+	  var fieldset = document.getElementById('package-list');
+	  fieldset.innerHTML = '';
+	  for (var i = 0; i < packages.length; i++) {
+		var pkg = packages[i];
+		var link = document.createElement('a');
+		link.href = 'package.html?id=' + encodeURIComponent(pkg.id);
+		link.innerHTML =
+		  '<img class="icon package-icon" src="' + esc(pkg.icon || defaultIcon()) + '" alt="' + esc(pkg.name || pkg.id) + ' Icon">' +
+		  '<div><div>' +
+		  '<label>' + esc(pkg.name || pkg.id) + '</label>' +
+		  '<p>' + esc(pkg.summary || pkg.description || '') + '</p>' +
+		  '</div></div>';
+		fieldset.appendChild(link);
+	  }
+	}
+	function loadPackage(id, done){
+	  var r = new XMLHttpRequest();
+	  r.onreadystatechange = function(){
+		if (r.readyState !== 4) return;
+		if (r.status >= 200 && r.status < 300) {
+		  try { done(null, JSON.parse(r.responseText)); return; } catch(e) {}
+		}
+		done(new Error('Failed to load ' + id));
+	  };
+	  r.open('GET', 'depictions/data/' + encodeURIComponent(id) + '/' + encodeURIComponent(id) + '.json', true);
+	  r.send(null);
+	}
+	function bootstrap(){
+	  var r = new XMLHttpRequest();
+	  r.onreadystatechange = function(){
+		if (r.readyState !== 4) return;
+		if (r.status < 200 || r.status >= 300) return;
+		var ids;
+		try { ids = JSON.parse(r.responseText); } catch(e) { return; }
+		if (!Array.isArray(ids)) return;
+		var packages = [];
+		var pending = ids.length;
+		if (!pending) return;
+		for (var i = 0; i < ids.length; i++) {
+		  (function(id){
+			loadPackage(id, function(err, data){
+			  if (!err && data) packages.push(data);
+			  pending--;
+			  if (!pending) {
+				packages.sort(function(a, b){
+				  return ids.indexOf(a.id) - ids.indexOf(b.id);
+				});
+				renderPackageList(packages);
+			  }
+			});
+		  })(ids[i]);
+		}
+	  };
+	  r.open('GET', 'depictions/packages.json', true);
+	  r.send(null);
+	}
+	document.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</head>
+<body class="pinstripe">
+  <panel>
+
+	<!-- Repo-Header mit Icon & Titel -->
+	<fieldset>
+	  <div class="link-content">
+		<img src="Resources/RepoIcon.png" class="repo-icon" alt="Repo Icon"><br>
+		<h1>George’s Cydia Repo</h1>
+	  </div>
+	</fieldset>
+
+	<!-- Nur ein Button -->
+	<fieldset style="background-color:#fff">
+	  <a href="cydia://url/https://cydia.saurik.com/api/share#?source=http://pucegeorge.github.io/Repo">
+		<div>
+		  <div class="link-content">
+			<img src="Resources/CydiaIcon.png" class="cydia-icon" alt="Cydia Icon">
+			Add to Cydia
+		  </div>
+		</div>
+	  </a>
+	</fieldset>
+
+	<label>Packages</label>
+	<fieldset id="package-list">
+	</fieldset>
+
+  </panel>
+</body>
+</html>

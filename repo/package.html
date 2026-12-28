@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <title>Package</title>
+
+  <style>
+	@import url(../cytyle/style.css);
+
+	.package-header {
+	  text-align: center;
+	  line-height: 1.4;
+	  padding: 10px 0;
+	}
+	.package-header img {
+	  width: 80px;
+	  height: 80px;
+	  border-radius: 16px;
+	  margin-bottom: 10px;
+	}
+	h1 {
+	  font-size: 20px;
+	  margin: 0;
+	  color: #000;
+	}
+	.package-meta {
+	  margin: 4px 0 0;
+	  font-weight: 600;
+	  color: #666;
+	}
+	.depiction-frame {
+	  width: 100vw !important;
+	  max-width: none !important;
+	  height: 0;
+	  border: 0;
+	  display: block;
+	  background: transparent;
+	  margin-left: calc(50% - 50vw);
+	  margin-right: calc(50% - 50vw);
+	}
+	.detail-nav {
+	  position: relative;
+	  width: 100%;
+	  height: 48px;
+	  overflow: hidden;
+	}
+	.detail-nav img {
+	  display: block;
+	  width: 100%;
+	  height: 48px;
+	  -webkit-user-drag: none;
+	  -webkit-touch-callout: none;
+	  pointer-events: none;
+	  user-select: none;
+	}
+	.detail-nav-back {
+	  position: absolute;
+	  top: 0;
+	  left: 0;
+	  width: 20%;
+	  min-width: 64px;
+	  max-width: 120px;
+	  height: 48px;
+	  text-indent: -9999px;
+	  overflow: hidden;
+	}
+  </style>
+
+  <link rel="icon" type="image/png" href="Resources/RepoIcon.png">
+  <link rel="apple-touch-icon" href="Resources/RepoIcon.png">
+
+  <meta name="viewport" content="initial-scale=1.0,width=device-width">
+  <script>
+	var navigationBarStyle = 'black';
+	var navigationBars = {
+	  black: 'Resources/navigationBarBlackBack.png',
+	  os6: 'Resources/navigationBarOS6Back.png'
+	};
+	function qs(name){var m=(location.search||'').match(new RegExp('[?&]'+name+'=([^&]+)'));return m?decodeURIComponent(m[1].replace(/\+/g,' ')):null;}
+	function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+	function defaultIcon(){ return 'Resources/RepoIcon.png'; }
+	function applyNavigationBar(){
+	  var img = document.getElementById('detail-nav-image');
+	  if (!img) return;
+	  img.src = navigationBars[navigationBarStyle] || navigationBars.os6;
+	}
+	function render(data){
+	  var id = data.id || qs('id') || '';
+	  document.title = (data.name || id || 'Package') + ' - George’s Cydia Repo';
+	  document.getElementById('package-icon').src = data.icon || defaultIcon();
+	  document.getElementById('package-icon').alt = (data.name || id || 'Package') + ' Icon';
+	  document.getElementById('package-name').innerHTML = esc(data.name || id || 'Package');
+	  var meta = [];
+	  if (data.version) meta.push('Version ' + data.version);
+	  document.getElementById('package-meta').innerHTML = esc(meta.join(' • '));
+	  document.getElementById('depiction').src = 'depictions/depiction.html?id=' + encodeURIComponent(id) + '&_=' + Date.now();
+	}
+	function resizeDepiction(){
+	  var frame = document.getElementById('depiction');
+	  try {
+		var doc = frame.contentDocument || frame.contentWindow.document;
+		var win = frame.contentWindow;
+		forceLegacyStyle(doc);
+		var body = doc.body;
+		var html = doc.documentElement;
+		var height = Math.max(
+		  body ? body.scrollHeight : 0,
+		  body ? body.offsetHeight : 0,
+		  html ? html.scrollHeight : 0,
+		  html ? html.offsetHeight : 0
+		);
+		frame.style.height = height + 'px';
+		if (win && typeof win.scaleAllLcdCounters === 'function') {
+		  win.scaleAllLcdCounters();
+		}
+	  } catch(e) {}
+	}
+	function forceLegacyStyle(doc){
+	  if (!doc || !doc.documentElement) return;
+	  doc.documentElement.className = doc.documentElement.className.replace(/\bcytyle-flat\b/g, '');
+	  removeFlatAssets(doc);
+	  if (doc.body && doc.body.className.indexOf('pinstripe') === -1) {
+		doc.body.className += (doc.body.className ? ' ' : '') + 'pinstripe';
+	  }
+	  keepFrameLinksInFrame(doc);
+	  if (!doc.getElementById('legacy-cytyle')) {
+		var link = doc.createElement('link');
+		link.id = 'legacy-cytyle';
+		link.rel = 'stylesheet';
+		link.type = 'text/css';
+		link.href = '../cytyle/style.css';
+		doc.head.appendChild(link);
+	  }
+	}
+	function removeFlatAssets(doc){
+	  var assets = doc.querySelectorAll('link[href*="style-814ed94d"]');
+      for (var i = 0; i < assets.length; i++) {
+        if (assets[i].parentNode) assets[i].parentNode.removeChild(assets[i]);
+	  }
+	}
+	function keepFrameLinksInFrame(doc){
+	  var links = doc.getElementsByTagName('a');
+	  for (var i = 0; i < links.length; i++) {
+		links[i].target = '_self';
+	  }
+	}
+	function bootstrap(){
+	  var id = qs('id');
+	  if (!id) {
+		render({name:'Package'});
+		return;
+	  }
+	  render({id: id, name: id || 'Package'});
+	  var r = new XMLHttpRequest();
+	  r.onreadystatechange = function(){
+		if (r.readyState === 4 && r.status >= 200 && r.status < 300) {
+		  try {
+			var data = JSON.parse(r.responseText);
+			render(data);
+		  } catch(e) {}
+		}
+	  };
+	  r.open('GET', 'depictions/data/' + encodeURIComponent(id) + '/' + encodeURIComponent(id) + '.json', true);
+	  r.send(null);
+	}
+	document.addEventListener('DOMContentLoaded', function(){
+	  applyNavigationBar();
+	  bootstrap();
+	});
+  </script>
+</head>
+<body class="pinstripe">
+  <div class="detail-nav">
+	<img id="detail-nav-image" src="Resources/navigationBarOS6Back.png" alt="Details" draggable="false">
+	<a class="detail-nav-back" href="index.html">Back</a>
+  </div>
+  <panel>
+	<fieldset>
+	  <div class="package-header">
+		<img id="package-icon" src="Resources/RepoIcon.png" alt="Package Icon"><br>
+		<h1 id="package-name">Package</h1>
+		<p id="package-meta" class="package-meta"></p>
+	  </div>
+	</fieldset>
+  </panel>
+  <iframe id="depiction" class="depiction-frame" title="Package Depiction" onload="resizeDepiction(); setTimeout(resizeDepiction, 100); setTimeout(resizeDepiction, 500);"></iframe>
+</body>
+</html>
