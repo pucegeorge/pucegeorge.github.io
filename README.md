@@ -1,2 +1,2 @@
-# cydia-repo
-The Cydia Repo I am currently developing.
+# Home page
+Home page of my website.
