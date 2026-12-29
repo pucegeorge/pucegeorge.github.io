@@ -6,7 +6,7 @@
   "summary": "Bypass App Store compatibility blocks to download older app versions on legacy iOS.",
   "author": "IPG",
   "version": "1.2",
-  "compat": "iOS 2 – 3.1.3",
+  "compat": "iOS 2 – 16.x",
   "app_version": [],
   "description": "Checkmate, Store! is a tweak to let you download iOS apps from the App Store where the publisher has marked a newer version of the app as requiring a certain capability (arm64, bluetooth LE, etc), even when older versions of the app work fine.\n\nThis should prevent you from getting the \"This App Is Not Compatible With This iPhone\" message on the App Store downloading apps such as Google, Twitter and Chrome.\n\nThis also helps iOS 3.1.3 and lower download older versions of apps in general, instead of saying it requires the newest version of iOS.",
   "tutorial": {
@@ -42,7 +42,7 @@
         "Initial release"
       ]
     },
-  ],
+  ]
   "screenshots": [],
   "depends": [
     "firmware (>= 2.0)",
