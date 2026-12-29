@@ -1,3 +1,67 @@
+Package: bag.xml.alienbluebutgood
+Version: 1.0-1+debug
+Architecture: iphoneos-arm
+Maintainer: bag.xml
+Installed-Size: 136
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 6.0)
+Filename: debs/bag.xml.alienbluebutgood_1.0-1+debug_iphoneos-arm.deb
+Size: 5188
+MD5sum: b47b3f6228bc46ff3f4ec3f3d2a14550
+SHA1: 1e86de9790236aef693f0520a3da5a7a25ba34f2
+SHA256: 3986d46edcfc99419dcf1bd1db42d616657bc0e6ea06c9e85ad7a8de67b7b436
+Section: Tweaks
+Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.
+Author: bag.xml
+Name: ABMediaFixer
+
+Package: bag.xml.alienbluebutgood
+Version: 1.0-6+debug
+Architecture: iphoneos-arm
+Maintainer: bag.xml
+Installed-Size: 136
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 6.0)
+Filename: debs/bag.xml.alienbluebutgood_1.0-6+debug_iphoneos-arm.deb
+Size: 5346
+MD5sum: a331ac8b66b4279e9f4ec72e3536c0bb
+SHA1: 5a456e2d27f0d7bbf5d659047a19a025bb109f82
+SHA256: 6d7e077ba29857ffc6ba3eda2bd22ec32e3256e0c06247cf539a870b37737f58
+Section: Tweaks
+Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.
+Author: bag.xml
+Name: ABMediaFixer
+
+Package: bag.xml.alienbluebutgood
+Version: 1.0.1-1+debug
+Architecture: iphoneos-arm
+Maintainer: bag.xml
+Installed-Size: 72
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 5.0)
+Filename: debs/bag.xml.alienbluebutgood_1.0.1-1+debug_iphoneos-arm.deb
+Size: 3760
+MD5sum: 50583c196008fc18c954921759200e19
+SHA1: a597851962456fb0066cf7943cdc98f37bd57d36
+SHA256: a55794310fb75b1d07a4e0ef88bf5f4b581e4f4954de06b879cad846b740c2dd
+Section: Tweaks
+Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.
+Author: bag.xml
+Name: ABMediaFixer
+
+Package: bag.xml.alienbluebutgood
+Version: 1.1-1+debug
+Architecture: iphoneos-arm
+Maintainer: bag.xml
+Installed-Size: 72
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 5.0)
+Filename: debs/bag.xml.alienbluebutgood_1.1-1+debug_iphoneos-arm.deb
+Size: 3846
+MD5sum: b7415265cac2f4a01cd0bafc879b89b4
+SHA1: e6df7c53ae5d5f7b593ceae2c72782236dae251d
+SHA256: 588a23f5398378f14d19d633f45507ccb72c41745446b53c5eb58b06f46db561
+Section: Tweaks
+Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it. UPDATE 1.1: Added iPad Support (Alien Blue HD)
+Author: bag.xml
+Name: AB Media Fixer
+
 Name: AppDrop
 Package: ai.akemi.appinst
 Version: 2.1.1
