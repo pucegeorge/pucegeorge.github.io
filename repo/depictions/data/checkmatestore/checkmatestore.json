@@ -41,8 +41,8 @@
       "notes": [
         "Initial release"
       ]
-    },
-  ]
+    }
+  ],
   "screenshots": [],
   "depends": [
     "firmware (>= 2.0)",
