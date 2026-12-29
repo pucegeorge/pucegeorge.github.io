@@ -12,9 +12,6 @@
       var modern = (v === null || v >= 7);
       var inCydia = /Cydia/i.test(navigator.userAgent);
 
-      // Cydia pushes depiction links (Full Changelog / Full News) as a new page
-      // with Back when target is _blank. Must be written during parse — async
-      // Cytyle document.write after load is unreliable / can wipe the page.
       if (inCydia) {
         document.write('<base target="_blank"/>');
       } else {
@@ -147,25 +144,61 @@
     function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
     function formatBold(s){return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');}
     function el(tag, html){var e=document.createElement(tag); if(html!=null)e.innerHTML=html; return e;}
-    
-    function getCurrentIOSVersion(){
-      var ua = navigator.userAgent;
-      // Check for iOS version in user agent
-      // Format: OS 5_1, OS 6_0, OS 7_0, etc.
-      var match = ua.match(/OS (\d+)_(\d+)/);
-      if (match) {
-        return parseFloat(match[1] + '.' + match[2]);
-      }
-      return null;
+
+    function parseVerParts(str){
+      var m = String(str || '').match(/(\d+)(?:\.(\d+|x))?(?:\.(\d+|x))?/i);
+      if (!m) return null;
+      return {
+        major: parseInt(m[1], 10),
+        minor: (!m[2] || m[2].toLowerCase() === 'x') ? null : parseInt(m[2], 10),
+        patch: (!m[3] || m[3].toLowerCase() === 'x') ? null : parseInt(m[3], 10)
+      };
     }
 
-    function checkIOSCompatibility(compatString, currentVersion){
-      if (!currentVersion || !compatString) return null;
+    function compareVersions(cur, bound, isUpper){
+      if (cur.major !== bound.major) return cur.major < bound.major ? -1 : 1;
+      if (bound.minor === null) return isUpper ? 0 : (cur.minor > 0 ? 1 : 0);
+      if (cur.minor !== bound.minor) return cur.minor < bound.minor ? -1 : 1;
+      if (bound.patch === null) return isUpper ? 0 : (cur.patch > 0 ? 1 : 0);
+      if (cur.patch !== bound.patch) return cur.patch < bound.patch ? -1 : 1;
+      return 0;
+    }
+
+    function getCurrentIOSVersion(){
+      var ua = navigator.userAgent || '';
+      var isTouchMac = /Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || 'ontouchend' in document);
+      var isIOSDevice = /iPhone|iPad|iPod/i.test(ua) || isTouchMac;
+      if (!isIOSDevice) return null;
+
+      // Standard iOS / Cydia UA: "CPU iPhone OS 12_5_8 like Mac OS X" or "CPU OS 6_1_3"
+      var match = ua.match(/(?:iPhone\s+OS|CPU\s+OS)\s+(\d+)[_.](\d+)(?:[_.](\d+))?/i);
+      // Safari Version/XX.X fallback (useful on iPadOS Desktop Mode or frozen Safari UAs)
+      var verTag = ua.match(/Version\/(\d+)\.(\d+)(?:\.(\d+))?/i);
+
+      var major = null, minor = 0, patch = 0;
+      if (match) {
+        major = parseInt(match[1], 10);
+        minor = parseInt(match[2], 10);
+        patch = match[3] ? parseInt(match[3], 10) : 0;
+      }
+      if (verTag) {
+        var vMajor = parseInt(verTag[1], 10);
+        if (major === null || vMajor > major) {
+          major = vMajor;
+          minor = parseInt(verTag[2], 10);
+          patch = verTag[3] ? parseInt(verTag[3], 10) : 0;
+        }
+      }
+      if (major === null) return null;
+      return { major: major, minor: minor, patch: patch };
+    }
+
+    function checkIOSCompatibility(compatString, cur){
+      if (!cur || !compatString) return null;
 
       // List format: "iOS 3, 5 & 6" or "iOS 3 / 5 / 6"
-      // Match by major version so iOS 3.1.3 counts as iOS 3.
       var isList = /[,&\/]/.test(compatString) &&
-        compatString.indexOf('–') === -1 &&
+        !/[–-]/.test(compatString) &&
         compatString.indexOf('+') === -1;
       if (isList) {
         var majors = [];
@@ -175,53 +208,34 @@
           majors.push(parseInt(listMatch[1], 10));
         }
         if (majors.length === 0) return null;
-        var currentMajor = Math.floor(currentVersion);
         for (var i = 0; i < majors.length; i++) {
-          if (majors[i] === currentMajor) return true;
+          if (majors[i] === cur.major) return true;
         }
         return false;
       }
-      
-      // Parse compatibility string like "iOS 5.1 – iOS 6.1.6" or "iOS 5.1+"
-      var minVersion = null;
-      var maxVersion = null;
-      var maxVersionExclusive = false;
-      
-      if (compatString.indexOf('–') !== -1) {
-        // Range format: "iOS 5.1 – iOS 6.1.6"
-        var parts = compatString.split('–');
-        var min = parts[0].match(/iOS (\d+\.?\d+)/);
-        var max = parts[1].match(/iOS (\d+\.?\d+)/);
-        if (min) minVersion = parseFloat(min[1]);
-        if (max) {
-          maxVersion = parseFloat(max[1]);
-          if (!/\./.test(max[1])) {
-            maxVersion += 1;
-            maxVersionExclusive = true;
-          }
-        }
-      } else if (compatString.indexOf('+') !== -1) {
-        // Minimum format: "iOS 5.1+"
-        var minPlus = compatString.match(/iOS (\d+\.?\d+)/);
-        if (minPlus) minVersion = parseFloat(minPlus[1]);
-      } else {
-        // Specific version format: "iOS 6" — match major when no minor is given
-        var ver = compatString.match(/iOS (\d+)(\.(\d+))?/);
-        if (ver) {
-          if (ver[2]) {
-            minVersion = parseFloat(ver[1] + ver[2]);
-            maxVersion = minVersion;
-          } else {
-            return Math.floor(currentVersion) === parseInt(ver[1], 10);
-          }
-        }
+
+      // Range format supporting both "-" and "–": e.g. "iOS 6.0 - iOS 16.x" or "iOS 5.1 – iOS 6.1.6"
+      if (/[–-]/.test(compatString)) {
+        var parts = compatString.split(/\s*[–-]\s*/);
+        var minBound = parseVerParts(parts[0]);
+        var maxBound = parseVerParts(parts[1]);
+        if (!minBound && !maxBound) return null;
+        if (minBound && compareVersions(cur, minBound, false) < 0) return false;
+        if (maxBound && compareVersions(cur, maxBound, true) > 0) return false;
+        return true;
       }
-      
-      if (minVersion != null && currentVersion < minVersion) return false;
-      if (maxVersion != null && (maxVersionExclusive ? currentVersion >= maxVersion : currentVersion > maxVersion)) return false;
-      if (minVersion != null || maxVersion != null) return true;
-      
-      return null; // Unknown
+
+      // Minimum format: "iOS 5.1+"
+      if (compatString.indexOf('+') !== -1) {
+        var minPlus = parseVerParts(compatString);
+        if (!minPlus) return null;
+        return compareVersions(cur, minPlus, false) >= 0;
+      }
+
+      // Single version format: "iOS 6" or "iOS 6.1.3"
+      var singleBound = parseVerParts(compatString);
+      if (!singleBound) return null;
+      return compareVersions(cur, singleBound, true) === 0;
     }
     
     function xhr(url, cb){
@@ -439,10 +453,9 @@
       var b=document.body; 
       b.innerHTML='';
       
-      // Cydia Panel Structure
       var panel = el('panel', '');
       
-      // 0. Notices (Important Information - shown at the top)
+      // 0. Notices
       var notices = collectNotices(data);
       for (var n = 0; n < notices.length; n++) {
         appendNoticeBlock(panel, notices[n]);
@@ -456,7 +469,6 @@
         var descFieldset = el('fieldset', '');
         var descDiv = el('div', '');
         
-        // Split by newlines and create multiple paragraphs
         var descLines = data.description.split('\n');
         for (var i = 0; i < descLines.length; i++) {
           var line = descLines[i].trim();
@@ -570,7 +582,6 @@
         var changelogFieldset = el('fieldset', '');
         var changelogDiv = el('div', '');
         
-        // Zeige neueste Version (erste im Array)
         var latest = data.changelog[0];
         if (latest.version) {
           var versionP = el('p', '');
@@ -598,7 +609,6 @@
         changelogFieldset.appendChild(changelogDiv);
         panel.appendChild(changelogFieldset);
         
-        // Full Changelog Button (always show)
         var fullChangelogLink = el('a', '');
         fullChangelogLink.href = 'changelog.html?id=' + encodeURIComponent(data.id);
         fullChangelogLink.innerHTML = '<img class="icon" src="resources/changelog.ico"><div><div><label>Full Changelog</label></div></div>';
@@ -612,40 +622,37 @@
         
         var compatFieldset = el('fieldset', '');
         
-        // Check if this is an incompatibility string
-        var isIncompatible = data.compat.indexOf('not') !== -1 || data.compat.indexOf('incompatible') !== -1;
+        var isIncompatible = /\b(not|incompatible)\b/i.test(data.compat);
         
-        // Prüfe Gerät-Kompatibilität
         var currentVersion = getCurrentIOSVersion();
         var isCompatible = null;
-        var compatIcon = 'resources/shieldGreen.ico'; // Kompatibel (default)
+        var compatIcon = 'resources/shieldGreen.ico';
         var compatStatus = 'Compatible';
         
         if (!isIncompatible && currentVersion) {
           isCompatible = checkIOSCompatibility(data.compat, currentVersion);
           if (isCompatible === false) {
-            compatIcon = 'resources/shieldRed.ico'; // Nicht kompatibel
+            compatIcon = 'resources/shieldRed.ico';
             compatStatus = 'Not Compatible';
           } else if (isCompatible === true) {
-            compatIcon = 'resources/shieldGreen.ico'; // Kompatibel
+            compatIcon = 'resources/shieldGreen.ico';
             compatStatus = 'Compatible';
           } else {
-            compatIcon = 'resources/shieldYellow.ico'; // Unbekannt
+            compatIcon = 'resources/shieldYellow.ico';
             compatStatus = 'Unknown';
           }
         } else if (!currentVersion) {
-          compatIcon = 'resources/shieldYellow.ico'; // Unbekannt
+          compatIcon = 'resources/shieldYellow.ico';
           compatStatus = 'Unknown';
         }
         
         if (isIncompatible) {
-          compatIcon = 'resources/shieldRed.ico'; // Nicht kompatibel
+          compatIcon = 'resources/shieldRed.ico';
           compatStatus = 'Incompatible';
         }
         
         var compatDiv = el('div', '');
         
-        // iOS Version with icon and status
         var compatVersionP = el('p', '');
         compatVersionP.style = 'margin: 0; line-height: 1.6;';
         
@@ -664,7 +671,7 @@
         compatFieldset.appendChild(compatDiv);
         panel.appendChild(compatFieldset);
         
-        // App Compatibility (separates Feld)
+        // App Compatibility
         if (data.app_version && ((Array.isArray(data.app_version) && data.app_version.length > 0) || (typeof data.app_version === 'string' && data.app_version.trim() !== ''))) {
           var appCompatLabel = el('label', '');
           panel.appendChild(appCompatLabel);
@@ -672,7 +679,6 @@
           var appCompatFieldset = el('fieldset', '');
           var appCompatDiv = el('div', '');
           
-          // Handle array of app versions
           if (Array.isArray(data.app_version)) {
             for (var i=0;i<data.app_version.length;i++) {
               var app = data.app_version[i];
@@ -680,11 +686,9 @@
                 var appVersionP = el('p', '');
                 appVersionP.style = 'margin: ' + (i > 0 ? '12px 0 0 0' : '0') + '; line-height: 1.5;';
                 
-                // Version name
                 var appLabel = el('strong', app.version);
                 appVersionP.appendChild(appLabel);
                 
-                // Determine icon and text based on status
                 var appCompatIcon = '';
                 var appCompatText = '';
                 var status = app.status || 'not_tested';
@@ -703,23 +707,19 @@
                   appCompatText = 'Not Tested';
                 }
                 
-                // Add separator
                 appVersionP.appendChild(document.createTextNode(' • '));
                 
-                // Create icon image
                 var iconImg = document.createElement('img');
                 iconImg.src = appCompatIcon;
                 iconImg.style.cssText = 'width: 22px; height: 22px; vertical-align: -5px; margin-right: 8px; display: inline-block;';
                 appVersionP.appendChild(iconImg);
                 
-                // Add text
                 appVersionP.appendChild(document.createTextNode(appCompatText));
                 
                 appCompatDiv.appendChild(appVersionP);
               }
             }
           } else {
-            // Legacy: plain string format
             var appVersionP = el('p', '');
             appVersionP.style = 'margin: 0;';
             var appLabel = el('strong', 'App versions: ');
@@ -797,7 +797,6 @@
       panel.appendChild(block);
       b.appendChild(panel);
       
-      // Debug info
       if (qs('debug')==='1'){
         panel.appendChild(el('label', 'Debug'));
         var debugBlock = el('block', '');
