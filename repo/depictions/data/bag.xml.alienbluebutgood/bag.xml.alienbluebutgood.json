@@ -1,1 +1,46 @@
-
+{
+  "id": "bag.xml.alienbluebutgood",
+  "credits": "AB Media Fixer is made by bag.xml, all credits go to them. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "AB Media Fixer",
+  "icon": "packageIcons/Tweaks.png",
+  "summary": "Fixes Alien Blue's media URL load failures.",
+  "author": "bag.xml",
+  "version": "1.1-1+debug",
+  "compat": "iOS 5.0 - iOS 7.x",
+  "app_version": [],
+  "description": "Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.",
+  "tutorial": {
+    "steps": [
+      "Add the repo pucegeorge.github.io/repo to Cydia",
+      "Install AB Media Fixer",
+      "Respring your device and open Alien Blue (or Alien Blue HD on iPad)"
+    ]
+  },
+  "changelog": [
+    {
+      "version": "1.1-1+debug",
+      "notes": [
+        "Added iPad Support (Alien Blue HD)"
+      ]
+    },
+    {
+      "version": "1.0.1-1+debug",
+      "notes": [
+        "Added iOS 5.0+ compatibility"
+      ]
+    },
+    {
+      "version": "1.0-6+debug",
+      "notes": [
+        "Initial public debug release"
+      ]
+    }
+  ],
+  "screenshots": [],
+  "depends": [
+    "mobilesubstrate (>= 0.9.5000)",
+    "firmware (>= 5.0)"
+  ],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}
