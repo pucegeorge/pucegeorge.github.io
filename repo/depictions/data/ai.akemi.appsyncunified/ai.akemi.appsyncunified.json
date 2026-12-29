@@ -6,7 +6,7 @@
   "summary": "Enables the ability to install unsigned/fakesigned iOS applications.",
   "author": "Karen/あけみ, Linus Yang <karen@akemi.ai>",
   "version": "116.2",
-  "compat": "iOS 6.0 - iOS 16.7.10",
+  "compat": "iOS 6.0 - iOS 26.3",
   "app_version": [],
   "description": "Enables the ability to install unsigned/fakesigned iOS applications.",
   "tutorial": {
