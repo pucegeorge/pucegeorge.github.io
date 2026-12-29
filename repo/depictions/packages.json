@@ -1,8 +1,9 @@
 [
+  "bag.xml.alienbluebutgood",
   "ai.akemi.appinst",
   "ai.akemi.appsyncunified",
-  "ca.adrien.appdrop",
+  "ca.adrien.appdrop",  
+  "checkmatestore",
   "com.victorlobe.googlefix",
-  "googlesigninfix-1.0.1",
-  "checkmatestore"
+  "googlesigninfix-1.0.1"
 ]
