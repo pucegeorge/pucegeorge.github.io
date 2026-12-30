@@ -1,0 +1,45 @@
+{
+  "id": "ws.hbang.newterm2",
+  "credits": "NewTerm is made by HASHBANG Productions, all credits go to them. This is just added to my repo for an All-In-One legacy repo.",
+  "name": "NewTerm 2",
+  "icon": "packageIcons/NewTerm.png",
+  "summary": "NewTerm is a continuation of the Mobile Terminal project",
+  "author": "HASHBANG Productions",
+  "version": "2.5",
+  "compat": "iOS 10.0 – iOS 16.x",
+  "app_version": [],
+  "description": "NewTerm is a continuation of the Mobile Terminal project, a versatile terminal emulator for iOS. It includes many improvements over Mobile Terminal, such as a tab-based interface, a selection of themes and fonts, copy and paste, and various bug fixes. It’s the perfect companion for running quick commands directly on your iPhone, or working on projects on your iPad side-by-side with other apps, or SSHing to a server that crashed while you’re on vacation.",
+  "tutorial": {
+    "steps": [
+      "Add the repo pucegeorge.github.io/repo to Cydia",
+      "Install NewTerm 2",
+      "Close Cydia",
+      "Open NewTerm 2 and run your commands!"
+    ]
+  },
+  "changelog": [
+    {
+      "version": "2.5",
+      "notes": [
+        "The top toolbar has been redesigned to make better use of space.",
+        "Adds a light UI style, where the top bar and keyboard adapt to light themes.",
+        "Adds support for trackpad mode, where you can press and hold the Space bar to quickly move the cursor.",
+        "Adds a Password Manager button, allowing you to quickly paste a password from iCloud Keychain or other password manager apps.",
+        "Adds a variety of new fonts, now split into a separate package to keep the main package size down.",
+        "Adds support for Procursus’s localization functionality. In many cases, programs in your terminal will follow your iOS language selection. (Requires Procursus distribution installed - by default, checkra1n and unc0ver use Elucubratus.)",
+        "Better handles cases where the shell fails to launch (e.g. from a broken startup script, or corrupted install).",
+        "Fixes a long-standing performance issue where significant terminal activity could cause NewTerm to run very slowly or crash.",
+        "Fixes settings not applying till after restarting NewTerm.",
+        "Fixes arrow keys not working in application mode programs such as less and vim. (Fixed with help from Diatrus - thanks!)",
+        "Fixes a crash when rotating into landscape on some devices."
+      ]
+    }
+  ],
+  "screenshots": [],
+"depends": [
+    "com.linusyang.localeutf8",
+    "ws.hbang.common"
+],
+  "repo": "https://pucegeorge.github.io/repo",
+  "support": ""
+}
