@@ -12,6 +12,7 @@ SHA256: 3986d46edcfc99419dcf1bd1db42d616657bc0e6ea06c9e85ad7a8de67b7b436
 Section: Tweaks
 Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.
 Author: bag.xml
+Depiction: https://pucegeorge.github.io/repo/package.html?id=bag.xml.alienbluebutgood
 Name: ABMediaFixer
 
 Package: bag.xml.alienbluebutgood
@@ -28,6 +29,7 @@ SHA256: 6d7e077ba29857ffc6ba3eda2bd22ec32e3256e0c06247cf539a870b37737f58
 Section: Tweaks
 Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.
 Author: bag.xml
+Depiction: https://pucegeorge.github.io/repo/package.html?id=bag.xml.alienbluebutgood
 Name: ABMediaFixer
 
 Package: bag.xml.alienbluebutgood
@@ -44,6 +46,7 @@ SHA256: a55794310fb75b1d07a4e0ef88bf5f4b581e4f4954de06b879cad846b740c2dd
 Section: Tweaks
 Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it.
 Author: bag.xml
+Depiction: https://pucegeorge.github.io/repo/package.html?id=bag.xml.alienbluebutgood
 Name: ABMediaFixer
 
 Package: bag.xml.alienbluebutgood
@@ -60,6 +63,7 @@ SHA256: 588a23f5398378f14d19d633f45507ccb72c41745446b53c5eb58b06f46db561
 Section: Tweaks
 Description: Fixes Alien Blue's media URL load failures. Alien Blue is failing to load certain thumbnails and images for a few years now. Clicking on an image post usually results in showing a broken reddit webpage web view, which is abnormal. So bag.xml fixed it. UPDATE 1.1: Added iPad Support (Alien Blue HD)
 Author: bag.xml
+Depiction: https://pucegeorge.github.io/repo/package.html?id=bag.xml.alienbluebutgood
 Name: AB Media Fixer
 
 Name: AppDrop
@@ -527,7 +531,7 @@ MD5sum: 463f08050142b9b1d1cb6a4391dac2cf
 Package: checkmatestore
 Version: 1.2
 Architecture: iphoneos-arm
-Maintainer: IPG
+Maintainer: InvoxiPlayGames
 Installed-Size: 165039
 Depends: firmware (>= 2.0), mobilesubstrate
 Filename: debs/checkmatestore-1.2.deb
@@ -539,7 +543,7 @@ Section: Tweaks
 Homepage: https://cydia.invoxiplaygames.uk/package/checkmatestore/
 Description: Bypass App Store compatibility blocks to download older app versions on legacy iOS.
 Tag: compatible_min::ios2.0
-Author: IPG
+Author: InvoxiPlayGames
 Depiction: https://pucegeorge.github.io/repo/package.html?id=checkmatestore
 Icon: https://pucegeorge.github.io/repo/packageIcons/Tweaks.png
 Name: Checkmate, Store!
@@ -547,7 +551,7 @@ Name: Checkmate, Store!
 Package: checkmatestore
 Version: 1.1
 Architecture: iphoneos-arm
-Maintainer: IPG
+Maintainer: InvoxiPlayGames
 Installed-Size: 164966
 Depends: firmware (>= 2.0), mobilesubstrate
 Filename: debs/checkmatestore-1.1.deb
@@ -559,7 +563,7 @@ Section: Tweaks
 Homepage: https://cydia.invoxiplaygames.uk/package/checkmatestore/
 Description: Bypass App Store compatibility blocks to download older app versions on legacy iOS.
 Tag: compatible_min::ios2.0
-Author: IPG
+Author: InvoxiPlayGames
 Depiction: https://pucegeorge.github.io/repo/package.html?id=checkmatestore
 Icon: https://pucegeorge.github.io/repo/packageIcons/Tweaks.png
 Name: Checkmate, Store!
@@ -567,7 +571,7 @@ Name: Checkmate, Store!
 Package: checkmatestore
 Version: 1.0.1
 Architecture: iphoneos-arm
-Maintainer: IPG
+Maintainer: InvoxiPlayGames
 Installed-Size: 164966
 Depends: firmware (>= 2.0), mobilesubstrate
 Filename: debs/checkmatestore-1.0.1.deb
@@ -579,7 +583,7 @@ Section: Tweaks
 Homepage: https://cydia.invoxiplaygames.uk/package/checkmatestore/
 Description: Bypass App Store compatibility blocks to download older app versions on legacy iOS.
 Tag: compatible_min::ios2.0
-Author: IPG
+Author: InvoxiPlayGames
 Depiction: https://pucegeorge.github.io/repo/package.html?id=checkmatestore
 Icon: https://pucegeorge.github.io/repo/packageIcons/Tweaks.png
 Name: Checkmate, Store!
@@ -587,7 +591,7 @@ Name: Checkmate, Store!
 Package: checkmatestore
 Version: 1.0
 Architecture: iphoneos-arm
-Maintainer: IPG
+Maintainer: InvoxiPlayGames
 Installed-Size: 164966
 Depends: firmware (>= 2.0), mobilesubstrate
 Filename: debs/checkmatestore-1.0.deb
@@ -599,7 +603,7 @@ Section: Tweaks
 Homepage: https://cydia.invoxiplaygames.uk/package/checkmatestore/
 Description: Bypass App Store compatibility blocks to download older app versions on legacy iOS.
 Tag: compatible_min::ios2.0
-Author: IPG
+Author: InvoxiPlayGames
 Depiction: https://pucegeorge.github.io/repo/package.html?id=checkmatestore
 Icon: https://pucegeorge.github.io/repo/packageIcons/Tweaks.png
 Name: Checkmate, Store!
@@ -607,7 +611,7 @@ Name: Checkmate, Store!
 Package: googlesigninfix-1.0.1
 Version: 1.0.1
 Architecture: iphoneos-arm
-Maintainer: IPG
+Maintainer: InvoxiPlayGames
 Installed-Size: 50989
 Depends: firmware (>= 6.0)
 Filename: debs/googlesigninfix-1.0.1.deb
@@ -619,9 +623,10 @@ Section: Tweaks
 Homepage: https://cydia.invoxiplaygames.uk/package/googlesigninfix/
 Description: Fixes Google Account sign-in on apps owned by Google on iOS 6. Does not fix the crash inside Safari. (This likely does not work in the year 2022 and beyond.)
 Tag: compatible_min::ios6.0
-Author: IPG
+Author: InvoxiPlayGames
 Depiction: https://pucegeorge.github.io/repo/package.html?id=googlesigninfix-1.0.1
 Icon: https://pucegeorge.github.io/repo/packageIcons/Tweaks.png
+Name: GSignInFix
 
 Package: com.victorlobe.googlefix
 Version: 1.0.0
