@@ -1,10 +1,10 @@
 {
   "id": "ws.hbang.common",
-  "credits": "Cephei Tweak Support is made by HASHBENG Productions, all credits go to them. This is just added to my repo for an All-In-One legacy repo.",
+  "credits": "Cephei Tweak Support is made by HASHBANG Productions, all credits go to them. This is just added to my repo for an All-In-One legacy repo.",
   "name": "Cephei Tweak Support",
   "icon": "packageIcons/ws.hbang.common.png",
   "summary": "Cephei is a support framework used by tweak developers.",
-  "author": "HASHBENG Productions",
+  "author": "HASHBANG Productions",
   "version": "1.15.3",
   "compat": "iOS 5.0 – iOS 16.x",
   "app_version": [],
