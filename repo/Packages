@@ -632,3 +632,23 @@ Author: Victor
 Depiction: https://pucegeorge.github.io/repo/package.html?id=com.victorlobe.googlefix
 Icon: packageIcons/GoogleFix2Icon.png
 Name: GoogleFix
+
+Package: ws.hbang.newterm2
+Name: NewTerm 2
+Architecture: iphoneos-arm
+Description: A powerful terminal app for iOS
+Author: HASHBANG Productions <support@hbang.ws>
+Maintainer: HASHBANG Productions <support@hbang.ws>
+Version: 2.5
+Section: Terminal Support
+Icon: https://pucegeorge.github.io/repo/packageIcons/NewTerm.png
+Depiction: https://pucegeorge.github.io/repo/package.html?id=ws.hbang.newterm2
+Tag: compatible_min::ios10.0
+Depends: firmware (>= 10.0), firmware (>= 12.2) | org.swift.libswift, ws.hbang.common (>= 1.16), bash, coreutils, ncurses, system-cmds, gettext-localizations | com.linusyang.localeutf8
+Conflicts: ws.hbang.newterm, com.lint.ntarrows
+Replaces: ws.hbang.newterm, com.lint.ntarrows
+Filename: debs/ws.hbang.newterm2_2.5_iphoneos-arm.deb
+Size: 2017880
+Installed-Size: 6664
+SHA256: 20a7e7716cc1cb088136e92b0128ef12fa57670296023f93f3ec73c7be94916e
+MD5sum: edfc0edf0e2080c1f7e3f762c19fb23e
