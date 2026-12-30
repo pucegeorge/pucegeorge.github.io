@@ -448,6 +448,82 @@ Depiction: https://pucegeorge.github.io/repo/package.html?id=ca.adrien.appdrop
 Icon: https://pucegeorge.github.io/repo/packageIcons/appdrop.png
 Name: AppDrop
 
+Package: ws.hbang.common
+Name: Cephei Tweak Support
+Architecture: iphoneos-arm
+Description: Support library for tweaks
+Author: HASHBANG Productions <support@hbang.ws>
+Maintainer: HASHBANG Productions <support@hbang.ws>
+Version: 1.16
+Section: Development
+Support: https://hashbang.productions/support/
+Icon: https://pucegeorge.github.io/repo/packageIcons/ws.hbang.common.png
+Depiction: https://pucegeorge.github.io/repo/package.html?id=ws.hbang.common
+Tag: role::developer, compatible_min::ios5.0
+Depends: firmware (<< 8.0) | mobilesubstrate (>= 0.9.7000) | firmware (<< 8.0) | mobilesubstrate (<< 99)
+Filename: debs/ws.hbang.common_1.16_iphoneos-arm.deb
+Size: 237912
+Installed-Size: 2012
+SHA256: b9691fec11afd5bb32fa7bae0efe5bea997566645ef9fe59f6c23f6b72ea3ea7
+MD5sum: 8e88f31a35e39e72ad670c8269a3630a
+
+Package: ws.hbang.common
+Name: Cephei Tweak Support
+Architecture: iphoneos-arm
+Description: Support library for tweaks
+Author: HASHBANG Productions <support@hbang.ws>
+Maintainer: HASHBANG Productions <support@hbang.ws>
+Version: 1.15.3
+Section: Development
+Support: https://hashbang.productions/support/
+Icon: https://pucegeorge.github.io/repo/packageIcons/ws.hbang.common.png
+Depiction: https://pucegeorge.github.io/repo/package.html?id=ws.hbang.common
+Tag: role::developer, compatible_min::ios5.0
+Depends: firmware (<< 8.0) | mobilesubstrate (>= 0.9.7000) | firmware (<< 8.0) | mobilesubstrate (<< 99)
+Filename: debs/ws.hbang.common_1.15.3_iphoneos-arm.deb
+Size: 213218
+Installed-Size: 1776
+SHA256: c86419285c356fb76d6a88f914e528bd8f353a5067016096f69d64fe9b1f2f61
+MD5sum: 5450afe516bc2abd5fec36faeb06c32f
+
+Package: ws.hbang.common
+Name: Cephei Tweak Support
+Architecture: iphoneos-arm
+Description: Support library for tweaks
+Author: HASHBANG Productions <support@hbang.ws>
+Maintainer: HASHBANG Productions <support@hbang.ws>
+Version: 1.15.2
+Section: Development
+Support: https://hashbang.productions/support/
+Icon: https://pucegeorge.github.io/repo/packageIcons/ws.hbang.common.png
+Depiction: https://pucegeorge.github.io/repo/package.html?id=ws.hbang.common
+Tag: role::developer, compatible_min::ios5.0
+Depends: firmware (<< 8.0) | mobilesubstrate (>= 0.9.7000) | firmware (<< 8.0) | mobilesubstrate (<< 99)
+Filename: debs/ws.hbang.common_1.15.2_iphoneos-arm.deb
+Size: 213636
+Installed-Size: 1780
+SHA256: 495ef7bccdc712598e82fe7739b1cb851160bec06b2d459d783f4a7933c9d96a
+MD5sum: 7f4e30c012d406bdcbf644e95ebe5ae5
+
+Package: ws.hbang.common
+Name: Cephei Tweak Support
+Architecture: iphoneos-arm
+Description: Support library for tweaks
+Author: HASHBANG Productions <support@hbang.ws>
+Maintainer: HASHBANG Productions <support@hbang.ws>
+Version: 1.15.1
+Section: Development
+Support: https://hashbang.productions/support/
+Icon: https://pucegeorge.github.io/repo/packageIcons/ws.hbang.common.png
+Depiction: https://pucegeorge.github.io/repo/package.html?id=ws.hbang.common
+Tag: role::developer, compatible_min::ios5.0
+Depends: firmware (<< 8.0) | mobilesubstrate (>= 0.9.7000) | firmware (<< 8.0) | mobilesubstrate (<< 99)
+Filename: debs/ws.hbang.common_1.15.1_iphoneos-arm.deb
+Size: 222316
+Installed-Size: 1912
+SHA256: a76aeedb3197ceb00ef0547545db62dd6feb175b21bf3b763246b853f22cc4ac
+MD5sum: 463f08050142b9b1d1cb6a4391dac2cf
+ 
 Package: checkmatestore
 Version: 1.2
 Architecture: iphoneos-arm
