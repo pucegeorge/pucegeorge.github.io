@@ -725,7 +725,7 @@ Section: Terminal Support
 Icon: https://pucegeorge.github.io/repo/packageIcons/NewTerm.png
 Depiction: https://pucegeorge.github.io/repo/package.html?id=ws.hbang.newterm2
 Tag: compatible_min::ios10.0
-Depends: firmware (>= 10.0), | org.swift.libswift, ws.hbang.common (>= 1.16), bash, coreutils, ncurses, system-cmds, gettext-localizations | com.linusyang.localeutf8
+Depends: firmware (>= 10.0), org.swift.libswift, ws.hbang.common (>= 1.16), bash, coreutils, ncurses, system-cmds, gettext-localizations | com.linusyang.localeutf8
 Conflicts: ws.hbang.newterm, com.lint.ntarrows
 Replaces: ws.hbang.newterm, com.lint.ntarrows
 Filename: debs/ws.hbang.newterm2_2.5_iphoneos-arm.deb
